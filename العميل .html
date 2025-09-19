@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Smsm</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+body {
+  font-family:'Cairo',sans-serif;margin:0;padding:20px;
+  background:linear-gradient(45deg,#ffffff,#d4d087,#654321);
+  background-size:600% 600%;animation:gradientBG 20s ease infinite;
+  overflow-x:hidden;color:#fff;
+}
+h1{text-align:center;color:#fff;text-shadow:2px 2px 15px #654321;
+   margin-bottom:20px;animation:pulseText 2s infinite;}
+
+/* العروض */
+.banner-container{width:100%;overflow:hidden;margin-bottom:30px;
+  border-radius:15px;height:180px;position:relative;}
+.banner-container img{width:100%;height:100%;object-fit:cover;position:absolute;
+  top:0;left:0;opacity:0;transition:all 1s ease-in-out;}
+
+/* المنتجات */
+.products-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;}
+.product-card{position:relative;border-radius:20px;overflow:hidden;text-align:center;
+  cursor:pointer;background:linear-gradient(135deg,#f5f5dc,#d4d087);
+  box-shadow:0 5px 25px rgba(101,67,33,0.5);
+  transition:transform 0.5s,box-shadow 0.5s;opacity:0;}
+.product-card.show{animation:enter 0.8s forwards;}
+.product-card:hover{transform:scale(1.12) rotate(3deg) translateY(-10px);
+  box-shadow:0 20px 60px rgba(101,67,33,0.9);}
+.product-card img{width:100%;height:220px;object-fit:contain;
+  border-bottom:2px solid #fff;transition:transform 0.5s;}
+.product-card:hover img{transform:scale(1.1);}
+.product-card .info{padding:15px;}
+.product-card .info h3{margin:5px 0;font-size:18px;}
+.product-card .info p{margin:5px 0;font-weight:bold;}
+
+@keyframes enter{0%{opacity:0;transform:translateY(-100px) scale(0.2);}
+100%{opacity:1;transform:translateY(0) scale(1);}}
+@keyframes gradientBG{0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}}
+@keyframes pulseText{0%,100%{text-shadow:2px 2px 15px #654321;}
+50%{text-shadow:2px 2px 35px #d4d087;}}
+</style>
+</head>
+<body>
+<h1>Smsm Menu ✨</h1>
+<div class="banner-container" id="bannerContainer"></div>
+<div class="products-container" id="productsContainer"></div>
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+<script>
+// تحميل البيانات
+const offers=JSON.parse(localStorage.getItem("offers"))||[];
+const products=JSON.parse(localStorage.getItem("products"))||[];
+const groups=JSON.parse(localStorage.getItem("groups"))||[];
+
+const bannerContainer=document.getElementById('bannerContainer');
+const productsContainer=document.getElementById('productsContainer');
+
+// العروض
+offers.forEach((offer,i)=>{
+  const img=document.createElement("img");
+  img.src=offer.image;
+  img.style.opacity=i===0?"1":"0";
+  bannerContainer.appendChild(img);
+});
+let current=0;
+setInterval(()=>{
+  const imgs=bannerContainer.querySelectorAll("img");
+  if(imgs.length){
+    imgs.forEach((im,i)=>im.style.opacity=(i===current)?"1":"0");
+    current=(current+1)%imgs.length;
+  }
+},4000);
+
+// المنتجات
+[...products,...groups].forEach((item,i)=>{
+  const card=document.createElement("div");
+  card.className="product-card";
+  card.innerHTML=`
+    <img src="${item.image}" alt="${item.name}">
+    <div class="info">
+      <h3>${item.name}</h3>
+      <p>${item.price?item.price+" ج":""}</p>
+    </div>`;
+  card.addEventListener("click",()=>document.getElementById("clickSound").play());
+  productsContainer.appendChild(card);
+  setTimeout(()=>card.classList.add("show"),i*200);
+});
+</script>
+</body>
+</html>

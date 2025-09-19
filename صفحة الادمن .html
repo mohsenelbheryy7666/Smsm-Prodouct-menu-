@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صفحة التحكم - Menu Smsm</title>
+  <style>
+    body {font-family:'Cairo',sans-serif;background:#f4f4f4;padding:20px;}
+    h1{text-align:center;color:#333;}
+    form{background:#fff;padding:15px;margin-bottom:20px;border-radius:10px;
+         box-shadow:0 0 10px rgba(0,0,0,0.1);}
+    input,button,textarea{display:block;width:100%;margin:10px 0;padding:10px;
+         border-radius:8px;border:1px solid #ccc;font-size:1em;}
+    button{background:#654321;color:#fff;border:none;cursor:pointer;}
+    button:hover{background:#d4d087;color:#000;}
+  </style>
+</head>
+<body>
+  <h1>لوحة التحكم - Menu Smsm</h1>
+
+  <form id="productForm">
+    <h2>إضافة منتج</h2>
+    <input type="text" id="pName" placeholder="اسم المنتج" required>
+    <input type="number" id="pPrice" placeholder="السعر" required>
+    <input type="file" id="pImage" accept="image/*" required>
+    <button type="submit">أضف المنتج</button>
+  </form>
+
+  <form id="offerForm">
+    <h2>إضافة عرض</h2>
+    <input type="text" id="oName" placeholder="اسم العرض" required>
+    <input type="number" id="oPrice" placeholder="السعر" required>
+    <input type="file" id="oImage" accept="image/*" required>
+    <button type="submit">أضف العرض</button>
+  </form>
+
+  <form id="groupForm">
+    <h2>إضافة مجموعة</h2>
+    <input type="text" id="gName" placeholder="اسم المجموعة" required>
+    <textarea id="gItems" placeholder="أسماء المنتجات مفصولة بفاصلة"></textarea>
+    <input type="file" id="gImage" accept="image/*" required>
+    <button type="submit">أضف المجموعة</button>
+  </form>
+
+<script>
+function getBase64(file,cb){
+  const r=new FileReader();
+  r.onload=()=>cb(r.result);
+  r.readAsDataURL(file);
+}
+
+// منتج
+document.getElementById("productForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=pName.value, price=pPrice.value, file=pImage.files[0];
+  getBase64(file,img=>{
+    const products=JSON.parse(localStorage.getItem("products"))||[];
+    products.push({name,price,image:img});
+    localStorage.setItem("products",JSON.stringify(products));
+    alert("تم إضافة المنتج ✅");
+    e.target.reset();
+  });
+});
+
+// عرض
+document.getElementById("offerForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=oName.value, price=oPrice.value, file=oImage.files[0];
+  getBase64(file,img=>{
+    const offers=JSON.parse(localStorage.getItem("offers"))||[];
+    offers.push({name,price,image:img});
+    localStorage.setItem("offers",JSON.stringify(offers));
+    alert("تم إضافة العرض ✅");
+    e.target.reset();
+  });
+});
+
+// مجموعة
+document.getElementById("groupForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=gName.value, items=gItems.value.split(","), file=gImage.files[0];
+  getBase64(file,img=>{
+    const groups=JSON.parse(localStorage.getItem("groups"))||[];
+    groups.push({name,items,image:img});
+    localStorage.setItem("groups",JSON.stringify(groups));
+    alert("تم إضافة المجموعة ✅");
+    e.target.reset();
+  });
+});
+</script>
+</body>
+</html>
